@@ -24,7 +24,6 @@ jobs:
         run: bunx tsc --noEmit
       - name: Lint
         run: bun run lint
-        continue-on-error: true # eslint-config-next/eslint 9 flat-config incompatibility upstream; tracked, non-blocking
 
   backend:
     name: Backend (test)
