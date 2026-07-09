@@ -61,10 +61,15 @@ class ScoringEngine:
                 penalty_peg = 10
 
         # News Sentiment Modifier
+        # Boundary is inclusive on the positive side: avg_sentiment == 0.1 is the
+        # documented "positive sentiment" trigger point (see test_scoring.py) and
+        # must reach the +10 boost, not fall through to 0. A strict `>` here was
+        # excluding exactly-0.1 inputs, silently dropping 10 points from otherwise
+        # perfect-score tickers.
         score_sentiment = 0
         if data.avg_sentiment < -0.1:
             score_sentiment = -20
-        elif data.avg_sentiment > 0.1:
+        elif data.avg_sentiment >= 0.1:
             score_sentiment = 10
 
         news_risk = "⚠️ NEWS RISK" if data.avg_sentiment < -0.5 else ""

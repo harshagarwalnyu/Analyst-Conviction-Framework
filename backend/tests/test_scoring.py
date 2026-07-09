@@ -13,9 +13,9 @@ def test_conviction_score_high():
         strong_buy=10,
         buy=10,
         total_analysts=20,  # 100% consensus
-        rsi=40,  # Dip buying boost (+10)
+        rsi=40,  # Dip buying boost (+15)
         sma_200=90,  # Uptrend
-        avg_sentiment=0.1,  # Positive sentiment (+5)
+        avg_sentiment=0.1,  # Positive sentiment boundary (+10, inclusive of 0.1)
     )
 
     analysis = ScoringEngine.calculate_conviction_score(data)
@@ -25,10 +25,10 @@ def test_conviction_score_high():
     # Volume: 20/40 * 20 = 10
     # Trend: +10 (price above sma_200)
     # TA: +15 (RSI 40 + High Consensus)
-    # Sentiment: 0 (avg_sentiment must be strictly > 0.1 to trigger the +10 boost)
-    # Total = 30 + 30 + 10 + 10 + 15 + 0 = 95
+    # Sentiment: +10 (avg_sentiment == 0.1 is the inclusive boost boundary)
+    # Total = 30 + 30 + 10 + 10 + 15 + 10 = 105 -> clipped to 100 (score max)
 
-    assert analysis.conviction_score == 95.0
+    assert analysis.conviction_score == 100.0
     assert analysis.trend == "Uptrend 🟢"
     assert analysis.score_breakdown["consensus"] == 30.0
     assert analysis.score_breakdown["upside"] == 30.0
